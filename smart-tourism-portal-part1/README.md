@@ -7,7 +7,9 @@ A Flask + Firebase foundation for the VTU Smart Local Tourism Business Portal.
 - Firebase web configuration and optional Firebase Admin initialization
 - Firebase email/password registration, sign-in, password reset and role-based dashboards
 - Firestore rules that prevent users from assigning themselves the administrator role
-- Ten Karnataka destination guides and searchable local experience listings
+- Seventeen Karnataka destination guides, including locally identifiable landmark photographs and visible image credits
+- Public homepage introduction explaining the traveller journey, plus destination, experiences, about and travel-guide pages
+- Sign-in/sign-up prompt when visitors open destination or listing details, with a safe return to the selected page after authentication
 - Owner listing create, edit, delete and image upload through authenticated Flask endpoints
 - Tourist booking requests and owner confirmation/decline workflows
 - Booking date-conflict checks, server-calculated totals, completed-booking reviews, wishlists and real-time notifications
@@ -58,8 +60,10 @@ The Firebase web config is not an Admin credential. Firestore and Storage securi
 - Admin role updates in the dashboard are guarded by Firestore rules. Firebase Admin service-account credentials are not required for browser authentication and must remain server-only.
 
 ## Parts 3–6 destinations, listings and platform workflows
-- The homepage includes ten destination guides and fifteen clearly marked sample listings (five per category). Use the search form to filter listings by destination and category.
-- Destination details use `/destinations/<slug>`; listing details use `/listings/<id>`.
+- The homepage includes seventeen destination guides and fifteen clearly marked sample listings (five per category). Use the search form to filter listings by destination and category.
+- Explore `/destinations`, `/experiences`, `/about` and `/travel-guide` for destination discovery and trip-planning information.
+- Destination details use `/destinations/<slug>`; listing details use `/listings/<id>`. Opening either from a card prompts for sign-in or registration and returns to the selected page after successful authentication.
+- Destination cards that use Wikimedia Commons photography include creator and license links; check each linked license when reusing an image.
 - Owner listing changes start in `pending` state. Admins can approve or reject them; only approved/published listings appear publicly. Every listing mutation verifies the Firebase ID token and stored account role in Flask.
 - Owners can upload up to five JPEG, PNG or WebP images, 5 MB each. The dashboard previews images and reports transfer progress; the backend validates image signatures and saves download URLs and Storage paths to Firestore.
 - Configure `FIREBASE_SERVICE_ACCOUNT_JSON` (or its base64 equivalent) and `FIREBASE_STORAGE_BUCKET` before using owner listing writes. Missing Storage settings do not prevent Firebase web authentication from loading.
@@ -87,7 +91,7 @@ python -m pip install -r requirements-dev.txt
 python seed.py
 python -m pytest
 ```
-Seeding merges the ten destinations, categories and fifteen sample listings into Firestore. Sample listings are demonstration-only and cannot be booked.
+Seeding merges the seventeen destinations, categories and fifteen sample listings into Firestore. Sample listings are demonstration-only and cannot be booked.
 
 ### Responsive manual check
 Use browser responsive mode at 375 px, 768 px and desktop widths. Check homepage, destination and listing details, authentication and role dashboards for navigation, forms, card/table overflow, booking actions, reviews, and image uploads.

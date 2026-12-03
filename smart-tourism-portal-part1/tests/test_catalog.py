@@ -19,8 +19,43 @@ def test_homepage_and_health_are_available(client):
     assert response.json["status"] == "ok"
 
 
+@pytest.mark.parametrize(
+    "path, expected_text",
+    [
+        ("/destinations", b"Find a place"),
+        ("/experiences", b"Make room for"),
+        ("/about", b"Travel is better"),
+        ("/travel-guide", b"Plan a little"),
+    ],
+)
+def test_editorial_pages_render(client, path, expected_text):
+    response = client.get(path)
+    assert response.status_code == 200
+    assert expected_text in response.data
+    assert b"travel-guide" in response.data
+
+
+def test_experience_directory_preserves_search_filters(client):
+    response = client.get("/experiences?location=Coorg&type=Homestay")
+    assert response.status_code == 200
+    assert b'value="Coorg"' in response.data
+    assert b'experienceSearch' in response.data
+    assert b'id="listingGrid"' in response.data
+
+
+def test_place_detail_and_place_cards_require_account_flow(client):
+    homepage = client.get("/")
+    assert b'data-auth-required="true"' in homepage.data
+    assert b"HOW ROAM KARNATAKA HELPS" in homepage.data
+    assert b'id="authGateModal"' in homepage.data
+
+    detail = client.get("/destinations/mysuru")
+    assert detail.status_code == 200
+    assert b'data-auth-required-page hidden' in detail.data
+
+
 def test_all_karnataka_destination_pages_render(client):
-    assert len(DESTINATIONS) == 10
+    assert len(DESTINATIONS) == 17
     for destination in DESTINATIONS:
         response = client.get(f"/destinations/{destination['slug']}")
         assert response.status_code == 200
@@ -28,6 +63,9 @@ def test_all_karnataka_destination_pages_render(client):
         assert destination["state"] == "Karnataka"
         assert destination["imageUrls"]
         assert destination["location"]["latitude"]
+        assert b"Best time to visit" in response.data
+        if destination.get("imageCredit"):
+            assert destination["imageLicense"].encode() in response.data
 
 
 def test_sample_listings_cover_required_categories():

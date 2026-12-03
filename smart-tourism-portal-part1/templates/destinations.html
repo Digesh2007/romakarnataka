@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Karnataka destinations | Roam Karnataka{% endblock %}
+{% block content %}
+<section class="editorial-hero destinations-hero">
+  <div class="container editorial-hero-content">
+    <span class="eyebrow">A STATE OF MANY WORLDS</span>
+    <h1>Find a place<br><em>that stays with you.</em></h1>
+    <p>From coffee country and forest trails to coastal towns and ancient kingdoms, find a Karnataka that feels like yours.</p>
+    <a class="button-light" href="{{ url_for('experiences') }}">Explore local stays & experiences <span>↗</span></a>
+  </div>
+</section>
+<section class="directory-section section-pad">
+  <div class="container">
+    <div class="section-heading">
+      <div><div class="eyebrow dark-eyebrow">THE DESTINATION COLLECTION</div><h2>Where will you <em>begin?</em></h2></div>
+      <p class="heading-note">{{ destinations|length }} starting points. Countless ways to travel at your own pace.</p>
+    </div>
+    <label class="directory-search"><span>FIND A PLACE</span><input id="destinationSearch" type="search" placeholder="Search by destination, region or travel style" autocomplete="off"></label>
+    <p class="directory-count" id="destinationCount" aria-live="polite">{{ destinations|length }} destinations to explore</p>
+    <div class="destination-grid directory-grid" id="destinationGrid">
+      {% for destination in destinations %}
+      <article class="destination-card reveal" data-destination-name="{{ destination.name|lower }} {{ destination.region|lower }} {{ destination.category|lower }}">
+        <a class="destination-card-main" href="{{ url_for('destination_detail', slug=destination.slug) }}" data-auth-required="true" aria-label="Sign in to explore {{ destination.name }}">
+          <img src="{{ destination.image }}" alt="{{ destination.name }} — {{ destination.description }}" loading="lazy">
+          <div class="card-overlay"></div>
+          <div class="destination-meta"><span>{{ destination.category|upper }} · {{ destination.region|upper }}</span><h3>{{ destination.name }}</h3><p>{{ destination.description }}</p></div>
+          <span class="card-arrow">↗</span>
+        </a>
+        {% if destination.imageCredit %}<a class="photo-credit" href="{{ destination.imageCreditUrl }}" target="_blank" rel="noopener noreferrer">Photo: {{ destination.imageCredit }}</a><a class="photo-license" href="{{ destination.imageLicenseUrl }}" target="_blank" rel="noopener noreferrer">{{ destination.imageLicense }}</a>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <p class="directory-empty" id="destinationEmpty" hidden>No places match that search. Try another destination or region.</p>
+  </div>
+</section>
+<section class="editorial-cta"><div class="container"><div><span class="eyebrow">MAKE IT YOUR JOURNEY</span><h2>Find the people who make a place feel like home.</h2></div><a class="button-light" href="{{ url_for('experiences') }}">Browse experiences <span>↗</span></a></div></section>
+{% endblock %}

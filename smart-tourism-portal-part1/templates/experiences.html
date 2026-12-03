@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Local stays & experiences | Roam Karnataka{% endblock %}
+{% block content %}
+<section class="editorial-hero experiences-hero">
+  <div class="container editorial-hero-content">
+    <span class="eyebrow">STAYS, PEOPLE & LOCAL STORIES</span>
+    <h1>Make room for<br><em>the unexpected.</em></h1>
+    <p>Find locally hosted stays, thoughtful guides and cultural experiences across Karnataka.</p>
+  </div>
+</section>
+<section class="experience-directory section-pad">
+  <div class="container">
+    <div class="experience-intro-row">
+      <div><div class="eyebrow dark-eyebrow">A MORE PERSONAL WAY TO TRAVEL</div><h2>Go beyond the <em>usual.</em></h2></div>
+      <p>Explore sample ideas while local hosts build their listings. Listings posted by hosts are reviewed before they appear publicly. Sample experiences are for inspiration and cannot be booked.</p>
+    </div>
+    <form class="experience-filters" id="experienceSearch">
+      <label><span>DESTINATION</span><input id="experienceLocation" type="search" placeholder="City, region or destination" value="{{ request.args.get('location', '') }}"></label>
+      <label><span>EXPERIENCE TYPE</span><select id="experienceType"><option value="">All experiences</option><option>Homestay</option><option>Tour guide</option><option>Cultural experience</option></select></label>
+      <button class="search-submit" type="submit"><span>Find experiences</span><b>↗</b></button>
+    </form>
+    <p class="listing-results-status" id="listingStatus" role="status" aria-live="polite">Loading local experiences…</p>
+    <div class="listing-grid" id="listingGrid"></div>
+  </div>
+</section>
+<section class="experience-how section-pad">
+  <div class="container">
+    <div class="section-heading"><div><div class="eyebrow dark-eyebrow">SIMPLE BY DESIGN</div><h2>Travel local, <em>three ways.</em></h2></div></div>
+    <div class="how-grid">
+      <article><span>01</span><h3>Stay with a local</h3><p>Choose a homestay to experience a destination at a gentler pace and support a local host.</p></article>
+      <article><span>02</span><h3>Learn from a guide</h3><p>Discover trails, landmarks and local histories with people who know the place firsthand.</p></article>
+      <article><span>03</span><h3>Share a tradition</h3><p>Find food, craft and culture experiences that connect visitors with community life.</p></article>
+    </div>
+  </div>
+</section>
+{% endblock %}

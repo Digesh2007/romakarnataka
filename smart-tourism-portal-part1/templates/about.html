@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Our story | Roam Karnataka{% endblock %}
+{% block content %}
+<section class="editorial-hero about-hero">
+  <div class="container editorial-hero-content">
+    <span class="eyebrow">OUR POINT OF VIEW</span>
+    <h1>Travel is better<br><em>when it brings us closer.</em></h1>
+    <p>Roam Karnataka helps travellers discover the places, people and everyday stories that make this state unforgettable.</p>
+  </div>
+</section>
+<section class="about-story section-pad">
+  <div class="container about-story-grid">
+    <div><div class="eyebrow dark-eyebrow">WHY WE ROAM</div><h2>Not just a destination.<br><em>A connection.</em></h2></div>
+    <div><p>Karnataka holds many worlds: the quiet of a coffee estate, the rhythm of a coastal town, the scale of Hampi and the warmth of a meal shared at home. We bring those worlds into one place so travellers can plan with local discovery at the heart of the journey.</p><p>Our goal is simple: make it easier to find local experiences and easier for independent hosts and guides to be discovered.</p><a class="text-link" href="{{ url_for('destination_directory') }}">Explore Karnataka <span>↗</span></a></div>
+  </div>
+</section>
+<section class="principles-section section-pad">
+  <div class="container">
+    <div class="section-heading"><div><div class="eyebrow dark-eyebrow">WHAT MATTERS TO US</div><h2>Good travel leaves <em>more behind.</em></h2></div></div>
+    <div class="principles-grid">
+      <article><span>01 / LOCAL FIRST</span><h3>People are the place</h3><p>We make space for locally owned stays, guides and cultural experiences to be discovered by travellers.</p></article>
+      <article><span>02 / TRUST & CLARITY</span><h3>Know what you are booking</h3><p>Owner-submitted listings go through platform review. Booking requests remain pending until the host responds.</p></article>
+      <article><span>03 / TRAVEL WITH CARE</span><h3>Respect the places we visit</h3><p>We encourage thoughtful travel that honours local customs, protects natural spaces and supports communities.</p></article>
+    </div>
+  </div>
+</section>
+<section class="editorial-cta"><div class="container"><div><span class="eyebrow">YOUR NEXT STORY STARTS HERE</span><h2>Find a place, then find your way into it.</h2></div><a class="button-light" href="{{ url_for('destination_directory') }}">Discover destinations <span>↗</span></a></div></section>
+{% endblock %}

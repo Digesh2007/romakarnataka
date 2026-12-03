@@ -98,7 +98,7 @@ async function loadOwnerReviews() {
   liveDashboardUnsubscribers.push(unsubscribe);
 }
 
-if (window.gsap && window.ScrollTrigger && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if ($(".hero") && window.gsap && window.ScrollTrigger && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
   gsap.registerPlugin(ScrollTrigger);
   gsap.from(".hero-eyebrow, .hero h1, .hero-subtitle, .search-panel", {
     y: 22, opacity: 0, duration: 0.8, stagger: 0.13, ease: "power2.out", delay: 0.35
@@ -126,6 +126,33 @@ $("#exploreSearch")?.addEventListener("submit", event => {
   toast("Showing matching local experiences.");
 });
 
+$("#experienceSearch")?.addEventListener("submit", event => {
+  event.preventDefault();
+  const place = $("#experienceLocation").value.trim();
+  const type = $("#experienceType").value;
+  const params = new URLSearchParams();
+  if (place) params.set("location", place);
+  if (type) params.set("type", type);
+  const query = params.toString();
+  history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  applyCatalogFilters(place, type);
+});
+
+$("#destinationSearch")?.addEventListener("input", event => {
+  const needle = event.target.value.trim().toLocaleLowerCase();
+  const cards = $$(".destination-card", $("#destinationGrid"));
+  let visibleCount = 0;
+  cards.forEach(card => {
+    const matches = !needle || card.dataset.destinationName.includes(needle);
+    card.hidden = !matches;
+    if (matches) visibleCount += 1;
+  });
+  const count = $("#destinationCount");
+  if (count) count.textContent = `${visibleCount} ${visibleCount === 1 ? "destination" : "destinations"} found`;
+  const empty = $("#destinationEmpty");
+  if (empty) empty.hidden = visibleCount > 0;
+});
+
 $("#newsletterForm")?.addEventListener("submit", event => {
   event.preventDefault();
   toast("Thanks for your interest! Newsletter subscriptions will be connected to the backend in a later part.");
@@ -137,6 +164,94 @@ const firebaseReady = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId)
 const firebaseApp = firebaseReady ? (getApps()[0] || initializeApp(firebaseConfig)) : null;
 const auth = firebaseApp ? getAuth(firebaseApp) : null;
 const db = firebaseApp ? getFirestore(firebaseApp) : null;
+let initialAuthUser = null;
+let initialAuthResolved = !firebaseReady;
+let resolveInitialAuth;
+const initialAuthState = firebaseReady
+  ? new Promise(resolve => { resolveInitialAuth = resolve; })
+  : Promise.resolve(null);
+
+if (firebaseReady) {
+  onAuthStateChanged(auth, user => {
+    initialAuthUser = user;
+    if (!initialAuthResolved) {
+      initialAuthResolved = true;
+      resolveInitialAuth(user);
+    }
+  });
+}
+
+function getPostAuthPath() {
+  const nextPath = new URLSearchParams(window.location.search).get("next") || "";
+  if (/^\/destinations\/[a-z0-9-]+$/i.test(nextPath) || /^\/listings\/[a-z0-9_-]+$/i.test(nextPath)) {
+    return nextPath;
+  }
+  return "/dashboard";
+}
+
+const authGateModal = $("#authGateModal");
+const protectedPage = $("[data-auth-required-page]");
+
+function openAuthGate(destination) {
+  if (!authGateModal) return;
+  const target = new URL(destination, window.location.href);
+  if (target.origin !== window.location.origin) return;
+  const nextPath = `${target.pathname}${target.search}${target.hash}`;
+  const signInUrl = new URL("/auth", window.location.origin);
+  signInUrl.searchParams.set("next", nextPath);
+  const signUpUrl = new URL("/auth", window.location.origin);
+  signUpUrl.searchParams.set("mode", "signup");
+  signUpUrl.searchParams.set("next", nextPath);
+  $("#authGateSignIn").href = signInUrl.href;
+  $("#authGateSignUp").href = signUpUrl.href;
+  $("#authGateNotice").hidden = firebaseReady;
+  authGateModal.hidden = false;
+  document.body.classList.add("auth-gate-open");
+  $("[data-auth-gate-close]", authGateModal).focus();
+}
+
+function closeAuthGate() {
+  if (protectedPage?.hidden) {
+    window.location.replace(window.location.pathname.startsWith("/listings/") ? "/experiences" : "/destinations");
+    return;
+  }
+  if (authGateModal) authGateModal.hidden = true;
+  document.body.classList.remove("auth-gate-open");
+}
+
+if (!firebaseReady && $("#authGateNotice")) {
+  $("#authGateNotice").textContent = "Sign-in is not configured yet. Add the Firebase web app settings to the server environment to enable accounts.";
+}
+
+document.addEventListener("click", async event => {
+  const placeLink = event.target.closest('a[data-auth-required="true"]');
+  if (!placeLink) return;
+  const user = firebaseReady
+    ? (initialAuthResolved ? initialAuthUser : await initialAuthState)
+    : null;
+  if (user) return;
+  event.preventDefault();
+  openAuthGate(placeLink.href);
+});
+
+$$("[data-auth-gate-close]").forEach(button => button.addEventListener("click", closeAuthGate));
+authGateModal?.addEventListener("click", event => {
+  if (event.target === authGateModal) closeAuthGate();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && authGateModal && !authGateModal.hidden) closeAuthGate();
+});
+
+if (protectedPage) {
+  initialAuthState.then(user => {
+    if (user) {
+      protectedPage.hidden = false;
+      return;
+    }
+    openAuthGate(window.location.href);
+  });
+}
+
 let catalogListings = [];
 let currentDashboardRole = "";
 let liveDashboardUnsubscribers = [];
@@ -181,6 +296,7 @@ function makeListingCard(listing, ownerMode = false) {
       const imageLink = document.createElement("a");
       imageLink.className = "listing-card-image";
       imageLink.href = `/listings/${encodeURIComponent(listing.id)}`;
+      imageLink.dataset.authRequired = "true";
       imageLink.append(image);
       card.append(imageLink);
     }
@@ -220,6 +336,7 @@ function makeListingCard(listing, ownerMode = false) {
     const detailLink = document.createElement("a");
     detailLink.className = "listing-card-link";
     detailLink.href = `/listings/${encodeURIComponent(listing.id)}`;
+    detailLink.dataset.authRequired = "true";
     detailLink.append(content);
     card.append(detailLink);
     const saveButton = document.createElement("button");
@@ -298,6 +415,8 @@ async function applyCatalogFilters(location = "", type = "") {
 
 if ($("#listingGrid")) {
   const query = new URLSearchParams(window.location.search);
+  if ($("#experienceLocation")) $("#experienceLocation").value = query.get("location") || "";
+  if ($("#experienceType")) $("#experienceType").value = query.get("type") || "";
   applyCatalogFilters(query.get("location") || "", query.get("type") || "");
 } else if ($("#destinationListings")) {
   applyCatalogFilters($("#destinationListings").dataset.location || "");
@@ -508,8 +627,11 @@ const showAuthForm = (mode) => {
 $$("[data-show-signup]").forEach(button => button.addEventListener("click", () => showAuthForm("signup")));
 $$("[data-show-login]").forEach(button => button.addEventListener("click", () => showAuthForm("login")));
 
+const requestedMode = new URLSearchParams(window.location.search).get("mode");
+if (requestedMode === "signup" && loginForm && signupForm) showAuthForm("signup");
+
 const requestedRole = new URLSearchParams(window.location.search).get("role");
-if (requestedRole === "owner") {
+if (requestedRole === "owner" && $("#signupRole")) {
   showAuthForm("signup");
   $("#signupRole").value = "owner";
 }
@@ -529,7 +651,7 @@ if (loginForm) {
     setStatus(authStatus, "Signing in…");
     try {
       await signInWithEmailAndPassword(auth, form.get("email"), form.get("password"));
-      window.location.assign("/dashboard");
+      window.location.assign(getPostAuthPath());
     } catch (error) {
       setStatus(authStatus, authErrorMessage(error), true);
       button.disabled = false;
@@ -561,7 +683,7 @@ if (loginForm) {
         createdAt: serverTimestamp()
       });
       registrationInProgress = false;
-      window.location.assign("/dashboard");
+      window.location.assign(getPostAuthPath());
     } catch (error) {
       if (createdUser) {
         let signOutWarning = "";
@@ -595,7 +717,7 @@ if (loginForm) {
 
   if (firebaseReady) {
     onAuthStateChanged(auth, user => {
-      if (user && !registrationInProgress) window.location.replace("/dashboard");
+      if (user && !registrationInProgress) window.location.replace(getPostAuthPath());
     });
   }
 }

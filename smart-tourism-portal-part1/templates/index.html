@@ -26,19 +26,37 @@
       <div class="col-lg-7 reveal"><div class="eyebrow dark-eyebrow">TRAVEL, WITH A LOCAL HEART</div><h2>Not just places to see.<br><em>Stories to take home.</em></h2></div>
       <div class="col-lg-4 offset-lg-1 reveal"><p class="intro-copy">From coffee-scented mornings in Coorg to ancient pathways in Hampi, discover Karnataka through the people who know it best.</p><a class="text-link" href="#destinations">Find your kind of escape <span>↗</span></a></div>
     </div>
-    <div class="stats-row reveal"><div><strong data-count="10">10</strong><span>Curated destinations</span></div><div><strong data-count="5">5+</strong><span>Local experiences</span></div><div><strong>1</strong><span>Beautiful state</span></div><div><strong>∞</strong><span>Ways to explore</span></div></div>
+    <div class="stats-row reveal"><div><strong data-count="{{ destinations|length }}">{{ destinations|length }}</strong><span>Curated destinations</span></div><div><strong data-count="15">15</strong><span>Sample experiences</span></div><div><strong>1</strong><span>Beautiful state</span></div><div><strong>∞</strong><span>Ways to explore</span></div></div>
+  </div>
+</section>
+
+<section class="journey-explainer section-pad">
+  <div class="container">
+    <div class="section-heading reveal">
+      <div><div class="eyebrow dark-eyebrow">HOW ROAM KARNATAKA HELPS</div><h2>From the first idea<br>to a more <em>local journey.</em></h2></div>
+      <p class="heading-note">Get inspired in public. Sign in when you’re ready to explore a place in depth or plan a stay.</p>
+    </div>
+    <div class="journey-steps">
+      <article class="reveal"><span>01</span><h3>Find your kind of place</h3><p>Browse real Karnataka destinations by heritage, coast, nature and local character.</p></article>
+      <article class="reveal"><span>02</span><h3>Discover local experiences</h3><p>Explore stays, guides and cultural ideas. Listings posted by hosts are reviewed before they go public.</p></article>
+      <article class="reveal"><span>03</span><h3>Plan with your account</h3><p>Sign in to open destination guides, save experiences and send a booking request to a local host.</p></article>
+    </div>
+    <p class="journey-note">New here? Choosing a destination will invite you to sign in or create an account, then return you to that place.</p>
   </div>
 </section>
 
 <section class="destination-section section-pad" id="destinations">
   <div class="container">
-    <div class="section-heading reveal"><div><div class="eyebrow">A STATE OF MANY WORLDS</div><h2>Find your <em>somewhere.</em></h2></div><a class="text-link" href="#destinations">Explore all destinations <span>↗</span></a></div>
+    <div class="section-heading reveal"><div><div class="eyebrow">A STATE OF MANY WORLDS</div><h2>Find your <em>somewhere.</em></h2></div><a class="text-link" href="{{ url_for('destination_directory') }}">Explore all destinations <span>↗</span></a></div>
     <div class="destination-grid" id="destinationGrid">
       {% for destination in destinations %}
-      <a class="destination-card reveal" href="{{ url_for('destination_detail', slug=destination.slug) }}" data-destination-name="{{ destination.name|lower }} {{ destination.region|lower }} {{ destination.category|lower }}">
-        <img src="{{ destination.image }}" alt="{{ destination.name }} — {{ destination.description }}" loading="lazy">
-        <div class="card-overlay"></div><div class="destination-meta"><span>{{ destination.category|upper }} · {{ destination.region|upper }}</span><h3>{{ destination.name }}</h3><p>{{ destination.description }}</p></div><span class="card-arrow">↗</span>
-      </a>
+      <article class="destination-card reveal" data-destination-name="{{ destination.name|lower }} {{ destination.region|lower }} {{ destination.category|lower }}">
+        <a class="destination-card-main" href="{{ url_for('destination_detail', slug=destination.slug) }}" data-auth-required="true" aria-label="Sign in to explore {{ destination.name }}">
+          <img src="{{ destination.image }}" alt="{{ destination.name }} — {{ destination.description }}" loading="lazy">
+          <div class="card-overlay"></div><div class="destination-meta"><span>{{ destination.category|upper }} · {{ destination.region|upper }}</span><h3>{{ destination.name }}</h3><p>{{ destination.description }}</p></div><span class="card-arrow">↗</span>
+        </a>
+        {% if destination.imageCredit %}<a class="photo-credit" href="{{ destination.imageCreditUrl }}" target="_blank" rel="noopener noreferrer">Photo: {{ destination.imageCredit }}</a><a class="photo-license" href="{{ destination.imageLicenseUrl }}" target="_blank" rel="noopener noreferrer">{{ destination.imageLicense }}</a>{% endif %}
+      </article>
       {% endfor %}
     </div>
   </div>
@@ -56,9 +74,9 @@
   <div class="container">
     <div class="section-heading reveal"><div><div class="eyebrow">GO BEYOND THE CHECKLIST</div><h2>Travel like you <em>belong.</em></h2></div><p class="heading-note">Little moments make the biggest memories. Start with what moves you.</p></div>
     <div class="row g-3 experience-row">
-      <div class="col-md-4 reveal"><div class="experience-card"><div class="experience-icon">⌂</div><span>01 / STAY</span><h3>Homes with a story</h3><p>Find welcoming homestays, peaceful retreats and hosts who make you feel at home.</p><a href="#stays" class="circle-link" aria-label="Explore homestays">↗</a></div></div>
-      <div class="col-md-4 reveal"><div class="experience-card experience-featured"><div class="experience-icon">⌖</div><span>02 / DISCOVER</span><h3>Know it like a local</h3><p>Explore with guides who bring every trail, town and tradition to life.</p><a href="#guides" class="circle-link" aria-label="Explore local guides">↗</a></div></div>
-      <div class="col-md-4 reveal"><div class="experience-card"><div class="experience-icon">✳</div><span>03 / CONNECT</span><h3>Culture you can feel</h3><p>Share food, craft, music and everyday traditions with local communities.</p><a href="#culture" class="circle-link" aria-label="Explore cultural experiences">↗</a></div></div>
+      <div class="col-md-4 reveal"><div class="experience-card"><div class="experience-icon">⌂</div><span>01 / STAY</span><h3>Homes with a story</h3><p>Find welcoming homestays, peaceful retreats and hosts who make you feel at home.</p><a href="{{ url_for('experiences', type='Homestay') }}" class="circle-link" aria-label="Explore homestays">↗</a></div></div>
+      <div class="col-md-4 reveal"><div class="experience-card experience-featured"><div class="experience-icon">⌖</div><span>02 / DISCOVER</span><h3>Know it like a local</h3><p>Explore with guides who bring every trail, town and tradition to life.</p><a href="{{ url_for('experiences', type='Tour guide') }}" class="circle-link" aria-label="Explore local guides">↗</a></div></div>
+      <div class="col-md-4 reveal"><div class="experience-card"><div class="experience-icon">✳</div><span>03 / CONNECT</span><h3>Culture you can feel</h3><p>Share food, craft, music and everyday traditions with local communities.</p><a href="{{ url_for('experiences', type='Cultural experience') }}" class="circle-link" aria-label="Explore cultural experiences">↗</a></div></div>
     </div>
   </div>
 </section>

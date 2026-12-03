@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ listing.title }} | Roam Karnataka{% endblock %}
 {% block content %}
+<div data-auth-required-page hidden>
 <section class="listing-detail-section">
   <div class="container">
     <a class="account-back" href="{{ url_for('home') }}#listings">← Back to experiences</a>
@@ -59,4 +60,5 @@
     </form>
   </div>
 </section>
+</div>
 {% endblock %}

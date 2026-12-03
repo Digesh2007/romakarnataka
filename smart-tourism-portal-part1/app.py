@@ -39,6 +39,26 @@ def create_app():
     def home():
         return render_template("index.html", firebase_config=get_firebase_web_config(), destinations=DESTINATIONS)
 
+    @app.get("/destinations")
+    def destination_directory():
+        return render_template(
+            "destinations.html",
+            firebase_config=get_firebase_web_config(),
+            destinations=DESTINATIONS,
+        )
+
+    @app.get("/experiences")
+    def experiences():
+        return render_template("experiences.html", firebase_config=get_firebase_web_config())
+
+    @app.get("/about")
+    def about():
+        return render_template("about.html", firebase_config=get_firebase_web_config())
+
+    @app.get("/travel-guide")
+    def travel_guide():
+        return render_template("travel_guide.html", firebase_config=get_firebase_web_config())
+
     @app.get("/auth")
     def auth():
         return render_template("auth.html", firebase_config=get_firebase_web_config())
